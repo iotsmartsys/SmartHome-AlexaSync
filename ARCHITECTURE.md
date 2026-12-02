@@ -13,21 +13,14 @@ O serviço encaminha mudanças e eventos de capabilities do SmartHome para a API
 
 As dependências externas em execução são MQTT.js, Axios e Pino. O broker, a API de dispositivos e a API Alexa ficam fora do processo. Node.js 20 é a versão mínima declarada e a imagem usa Node 20. O código usa CommonJS; `node:test` é nativo e não requer biblioteca adicional.
 
-## Achados do diagnóstico
+## Componentes atuais
 
 | Severidade | Achado | Impacto |
 | --- | --- | --- |
-| Alta | Erros Axios podem carregar `config.headers`, que contém credenciais das APIs. | Serializar o erro original pode expor chaves em logs. O logger agora registra apenas tipo, mensagem, stack, código e status. |
-| Alta | A configuração estava dividida entre dois `package.json`; o build Docker usava outro conjunto e não tinha lockfile dentro do contexto `src/`. | Instalações local e de produção podiam divergir. Há agora um manifesto e lockfile dentro do contexto de build, com `npm ci`. |
-| Média | O processo não fechava explicitamente a conexão MQTT ao receber SIGINT/SIGTERM. | O container podia terminar sem concluir o encerramento MQTT. Agora os sinais encerram o cliente uma única vez. |
-| Média | `reportAlexaValueChange` atribuía payload a uma variável global implícita. | Chamadas concorrentes podiam sobrescrever estado compartilhado. A variável agora é local; o payload enviado não mudou. |
-| Média | `managers/devices.js` importa `utils/platform.js`, arquivo que não existe. | Esse módulo falha ao ser carregado e não está integrado ao fluxo atual do Alexa Sync. |
-| Média | O mapper de discovery percorre `properties` com `for...in`, mas usa cada índice como se fosse um objeto de propriedade. | Se esse caminho voltar a ser conectado, a criação do dispositivo não produzirá as propriedades pretendidas. |
-| Média | `mqtt/publisher.js` lê `mqtt_publish_topic`, que não é exportado pela configuração, e não há chamadas para esse publisher. | O módulo não publica em um tópico válido se for usado. Nenhum tópico foi inferido nem adicionado. |
 | Baixa | O cache de capabilities não tem expiração nem invalidação explícita. | Atualizações podem permanecer em memória até o processo reiniciar. |
-| Baixa | Há logging de payloads e capacidades completos em nível info/debug em alguns managers. | Pode gerar volume elevado e registrar dados operacionais além do necessário. |
+| Baixa | Alguns logs incluem payloads completos em nível info/debug. | Pode gerar volume elevado e registrar dados operacionais além do necessário. |
 
-Os dois componentes desconectados (`devices.js` e `publisher.js`) e a política de invalidação do cache foram documentados, sem alterar contratos funcionais ou inferir comportamento pretendido. A separação atual já tem módulos pequenos para cliente, handlers, managers e utilitários; uma migração para DI container, classes ou camadas adicionais não resolveria um problema demonstrado.
+`app/mqtt/client.js` mantém a conexão e o ciclo de encerramento. `app/mqtt/handlers.js` assina tópicos e roteia eventos. Os três handlers interpretam mensagens e chamam os managers de capability e Alexa. `managers/capabilities.js` consulta e mantém cache local; `managers/alexa.js` mapeia estados e chama a API externa. `utils/http.js` configura Axios para a API de dispositivos, enquanto `utils/config.js` e `utils/logger.js` centralizam configuração e logging.
 
 ## Decisões e convenções reutilizáveis
 
@@ -55,10 +48,11 @@ O manifest consultado é `Infra-IoT/enviroments/prod/apps/stack.alexa.yml`, no b
 | `API_URL` | `http://devices_api:8080/api/v1/` | API de dispositivos |
 | `API_ALEXA_URL` | endpoint HTTPS definido no manifest | API Alexa |
 | `API_ALEXA_KEY_FILE` | `/run/secrets/alexa-api-key` | Arquivo Docker Secret para chave Alexa |
+| `TZ` | `America/Bahia` | Fuso horário do processo |
 | `NODE_ENV` | `production` | Modo de execução |
 | `LOG_LEVEL` | `error` | Nível de log |
 
-O manifest não declara variáveis de tópicos. A aplicação preserva seus tópicos atuais e defaults locais (`device/updated`, `capability/updated`, `capability/removed`); isso é uma configuração preexistente da aplicação, não uma propriedade inferida do manifest.
+O manifest não declara variáveis de tópicos. A aplicação usa os tópicos fixos `device/updated`, `capability/updated` e `capability/removed`; eles não são environment settings.
 
 Em Production, `MQTT_HOST`, modo de autenticação, `MQTT_USERNAME` quando aplicável, arquivo da senha no modo `username_password` e arquivo da chave Alexa são validados antes de conectar. Os modos aceitos são `username_password` e `anonymous`; não existe downgrade automático. Em Development, arquivos locais são aceitos pelos mesmos `*_FILE`, sem depender de Docker Swarm. A chave Alexa continua opcional fora de Production.
 
@@ -79,7 +73,6 @@ Os testes usam arquivos temporários sintéticos, exercitam validação de confi
 ## Limites e acompanhamento
 
 - A reconexão padrão do MQTT.js cobre falha/queda de rede. O comportamento de retry para CONNACK recusado depende da opção `reconnectOnConnackError`; esta referência preserva o default da biblioteca e não transforma credenciais inválidas em retry infinito.
-- O fluxo de descoberta de devices e o publisher não fazem parte do caminho atualmente conectado. Antes de integrá-los, é necessário definir o utilitário de plataforma, o contrato do tópico e testes de payload.
 - O cache em memória é simples e apropriado a uma réplica; não oferece consistência distribuída.
 - Build Docker não foi executado no ambiente de implementação quando o CLI Docker não estava disponível. O workflow do repositório constrói a imagem em Pull Requests.
 

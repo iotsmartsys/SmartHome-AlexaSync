@@ -35,6 +35,9 @@ test('Production loads manifest environment names and secret files', () => {
   const config = JSON.parse(result.stdout);
   assert.equal(config.host_name_mqtt, 'mqtt.example');
   assert.equal(config.host_port_mqtt, 1883);
+  assert.equal(config.mqtt_topic, 'device/updated');
+  assert.equal(config.mqtt_topic_capability_updated, 'capability/updated');
+  assert.equal(config.mqtt_topic_capability_removed, 'capability/removed');
   assert.equal(config.mqtt_user_name, 'synthetic-user');
   assert.equal(config.mqtt_password, 'synthetic-mqtt-password');
   assert.equal(config.api_alexa_key, 'synthetic-alexa-key');
@@ -67,16 +70,16 @@ test('anonymous auth omits credentials and still requires Alexa key file in Prod
   assert.equal(config.mqtt_auth_mode, 'anonymous');
 });
 
-test('Production rejects invalid auth and legacy environment credentials', () => {
+test('Production rejects invalid auth and missing secret file paths', () => {
   const invalid = loadConfig({ ...productionEnv, MQTT_AUTH_MODE: 'auto' });
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stderr, /MQTT_AUTH_MODE inválida/);
-  const noSecretPath = loadConfig({ ...productionEnv, MQTT_PASSWORD_FILE: '', MQTT_PASSWORD: 'legacy-password' });
+  const noSecretPath = loadConfig({ ...productionEnv, MQTT_PASSWORD_FILE: '' });
   assert.notEqual(noSecretPath.status, 0);
-  assert.doesNotMatch(noSecretPath.stderr, /legacy-password/);
-  const noAlexaPath = loadConfig({ ...productionEnv, API_ALEXA_KEY_FILE: '', API_ALEXA_KEY: 'legacy-key' });
+  assert.match(noSecretPath.stderr, /MQTT_PASSWORD_FILE/);
+  const noAlexaPath = loadConfig({ ...productionEnv, API_ALEXA_KEY_FILE: '' });
   assert.notEqual(noAlexaPath.status, 0);
-  assert.doesNotMatch(noAlexaPath.stderr, /legacy-key/);
+  assert.match(noAlexaPath.stderr, /API_ALEXA_KEY_FILE/);
 });
 
 test('Development preserves local environment credential configuration', () => {

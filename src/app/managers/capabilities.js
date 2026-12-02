@@ -5,15 +5,15 @@ const capabilityCache = new Map();
 
 // GET smart-home/Alexa/capabilities/a52469a1-1ab0-42d5-8b86-a892350242a2
 
-async function getCapabilityById(capability_uid) {
+function getCapabilityById(capability_uid) {
   const path = `smart-home/Alexa/capabilities/${encodeURIComponent(capability_uid)}`;
-  return await getCapability(path, capability_uid);
+  return getCapability(path, capability_uid);
 }
 
 // GET smart-home/Alexa/capabilities/?group_name=Alexa&name=capability_name
-async function getCapabilityByName(capability_name) {
+function getCapabilityByName(capability_name) {
   const path = `smart-home/Alexa/capabilities/?group_name=Alexa&name=${encodeURIComponent(capability_name)}`;
-  return await getCapability(path, capability_name);
+  return getCapability(path, capability_name);
 }
 
 async function getCapability(path, key) {

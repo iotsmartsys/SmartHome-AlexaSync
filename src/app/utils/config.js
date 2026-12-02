@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 
-const env = String(process.env.NODE_ENV || process.env.ENV || 'development').toLowerCase();
+const env = String(process.env.NODE_ENV || 'development').toLowerCase();
 const isProduction = env === 'production';
 
 function required(value, name) {
@@ -44,8 +44,6 @@ if (mqtt_auth_mode === 'username_password') {
 }
 
 const api_url = process.env.API_URL;
-const api_key = process.env.API_KEY || '';
-const api_authorization = process.env.API_AUTHORIZATION || '';
 const api_alexa_url = process.env.API_ALEXA_URL || '';
 const api_alexa_key = readSecretFile(process.env.API_ALEXA_KEY_FILE, 'API_ALEXA_KEY_FILE', isProduction);
 if (isProduction) required(api_alexa_key, 'API_ALEXA_KEY_FILE');
@@ -53,9 +51,9 @@ if (isProduction) required(api_alexa_key, 'API_ALEXA_KEY_FILE');
 module.exports = {
   host_name_mqtt, host_port_mqtt, mqtt_protocol, mqtt_auth_mode,
   api_url,
-  mqtt_topic: process.env.MQTT_TOPIC || 'device/updated',
-  mqtt_topic_capability_updated: process.env.MQTT_TOPIC_CAPABILITY_UPDATED || 'capability/updated',
-  mqtt_topic_capability_removed: process.env.MQTT_TOPIC_CAPABILITY_REMOVED || 'capability/removed',
+  mqtt_topic: 'device/updated',
+  mqtt_topic_capability_updated: 'capability/updated',
+  mqtt_topic_capability_removed: 'capability/removed',
   mqtt_user_name, mqtt_password, mqtt_client_id,
-  api_key, api_authorization, api_alexa_url, api_alexa_key
+  api_alexa_url, api_alexa_key
 };

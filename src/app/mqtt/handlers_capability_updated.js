@@ -1,10 +1,8 @@
-const {
-  getCapabilityById,
-  isCapability } = require('../managers/capabilities');
+const { getCapabilityById } = require('../managers/capabilities');
 const { reportAlexaCapabilityAddOrUpdate, isAlexa } = require('../managers/alexa');
 const logger = require('../utils/logger');
 
-async function handleCapabilityUpdated(client, message) {
+async function handleCapabilityUpdated(message) {
   try {
     const payload = JSON.parse(message.toString());
     logger.debug(

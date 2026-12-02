@@ -3,7 +3,7 @@ const correlation = require('../utils/correlation');
 const logger = require('../utils/logger');
 const handleCapabilityState = require('./handlers_capability_state');
 const handleCapabilityUpdated = require('./handlers_capability_updated');
-const { handleCapabilityRemoved } = require('./handlers_capability_removed');
+const handleCapabilityRemoved = require('./handlers_capability_removed');
 
 function summarizeMessage(message) {
   const raw = message.toString();
@@ -30,7 +30,7 @@ function registerHandlers(client) {
 
     correlation.runWithId(id, async () => {
       try {
-        await handleMessage(client, topic, message);
+        await handleMessage(topic, message);
       } catch (err) {
         logger.error({ err }, 'Erro no processamento da mensagem');
       }
@@ -38,20 +38,20 @@ function registerHandlers(client) {
   });
 }
 
-async function handleMessage(client, topic, message) {
+async function handleMessage(topic, message) {
 
   switch (topic) {
     case mqtt_topic:
       logger.info({ topic, message: summarizeMessage(message) }, 'Mensagem recebida no tópico principal');
-      await handleCapabilityState(client, message);
+      await handleCapabilityState(message);
       break;
     case mqtt_topic_capability_updated:
       logger.info({ topic, message: summarizeMessage(message) }, 'Mensagem recebida no tópico de capacidade atualizada');
-      await handleCapabilityUpdated(client, message);
+      await handleCapabilityUpdated(message);
       break;
     case mqtt_topic_capability_removed:
       logger.info({ topic, message: summarizeMessage(message) }, 'Mensagem recebida no tópico de capacidade removida');
-      await handleCapabilityRemoved(client, message);
+      await handleCapabilityRemoved(message);
       break;
     default:
       logger.warn({ topic }, 'Mensagem recebida em tópico desconhecido');
