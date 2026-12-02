@@ -31,17 +31,6 @@ function getAlexaValueCapability(capability, value) {
     }
 }
 
-/*
-{
-  "capability_uid": "e1050702-b686-48fc-b409-a03483c697ed",
-  "state": {
-    "instance": "e1050702-b686-48fc-b409-a03483c697ed",
-    "eventId": "Button.SinglePush.1"
-  },
-  "ts": "2026-03-05T20:30:00.000Z"
-}
-*/
-
 function getAlexaEventIdByValueCapability(capability, value) {
     logger.info({ value }, 'getAlexaEventIdByValueCapability - Capability value');
 
@@ -108,7 +97,7 @@ async function reportAlexaCapabilityAddOrUpdate(capability) {
 
 async function reportAlexaValueChange(capability, payload) {
     try {
-        payloadAlexa = {
+        const payloadAlexa = {
             capability_uid: capability.uid,
             state: buildAlexaState(capability, payload.value),
             ts: Date.now()

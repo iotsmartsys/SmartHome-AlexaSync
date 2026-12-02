@@ -1,7 +1,7 @@
 const { reportAlexaCapabilityRemoval } = require('../managers/alexa');
 const logger = require('../utils/logger');
 
-async function handleCapabilityRemoved(client, message) {
+async function handleCapabilityRemoved(message) {
   try {
     const payload = JSON.parse(message.toString());
     logger.debug(
@@ -21,6 +21,4 @@ async function handleCapabilityRemoved(client, message) {
   }
 }
 
-module.exports = {
-  handleCapabilityRemoved,
-};
+module.exports = handleCapabilityRemoved;
