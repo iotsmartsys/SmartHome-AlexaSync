@@ -8,6 +8,19 @@ const usePretty = env !== 'production';
 const defaultLogLevel = usePretty ? 'debug' : 'info';
 const log_level = process.env.LOG_LEVEL || defaultLogLevel;
 
+function serializeError(err) {
+  if (!err || typeof err !== 'object') return { message: String(err) };
+  return {
+    type: err.name,
+    message: err.message,
+    stack: err.stack,
+    code: err.code,
+    status: err.response && err.response.status
+  };
+}
+
+const serializers = { err: serializeError };
+
 let baseLogger;
 if (usePretty) {
   // transporte que utiliza pino-pretty (certifique-se de instalar pino-pretty em src/app/package.json)
@@ -23,6 +36,7 @@ if (usePretty) {
 
   baseLogger = pino({
     level: log_level,
+    serializers,
     base: { service: service_name, env },
     messageKey: 'message',
     formatters: {
@@ -35,6 +49,7 @@ if (usePretty) {
 } else {
   baseLogger = pino({
     level: log_level,
+    serializers,
     base: { service: service_name, env },
     messageKey: 'message',
     formatters: {

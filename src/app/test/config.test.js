@@ -1,4 +1,4 @@
-const test = require('node:test');
+const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -13,6 +13,7 @@ const mqttSecret = path.join(secretDir, 'mqtt-password');
 const alexaSecret = path.join(secretDir, 'alexa-api-key');
 fs.writeFileSync(mqttSecret, 'synthetic-mqtt-password\n');
 fs.writeFileSync(alexaSecret, 'synthetic-alexa-key\n');
+after(() => fs.rmSync(secretDir, { recursive: true, force: true }));
 
 function loadConfig(extra = {}) {
   const script = `try { const c = require(${JSON.stringify(configPath)}); process.stdout.write(JSON.stringify(c)); process.exit(0); } catch (e) { process.stderr.write(e.message); process.exit(2); }`;

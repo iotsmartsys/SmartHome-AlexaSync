@@ -108,7 +108,7 @@ async function reportAlexaCapabilityAddOrUpdate(capability) {
 
 async function reportAlexaValueChange(capability, payload) {
     try {
-        payloadAlexa = {
+        const payloadAlexa = {
             capability_uid: capability.uid,
             state: buildAlexaState(capability, payload.value),
             ts: Date.now()
