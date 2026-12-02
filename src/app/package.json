@@ -4,5 +4,8 @@
     "mqtt": "^5.10.4",
     "pino": "^9.5.0",
     "pino-pretty": "^9.1.1"
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }
